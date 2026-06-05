@@ -15,7 +15,7 @@ class EntradaSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Entrada
-        fields = ['id', 'placa','data_entrada']
+        fields = ['id', 'placa']#'data_entrada é colocada pelo programa depois, ou seja não vai ficar no serializer.'
         
 
 
@@ -39,4 +39,4 @@ class HistoricoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Historico
-        fields = ['id', 'placa','data_entrada','data_saida','contribuidor']
+        fields = ['id', 'placa','data_saida','contribuidor']# Retirei a data_entrada  pois será adicionada pela view de saída
