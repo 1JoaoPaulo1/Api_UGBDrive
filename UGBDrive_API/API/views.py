@@ -91,4 +91,16 @@ def CadastrarSaida(request):
    return Response({'cadastro':'valido'})#Formato inválido significa login inválido
   
  return Response({'cadastro':'invalido','erro':'Dados Inválidos'})#Formato incorreto = cadastro inválido
+
+@api_view(['GET'])
+def VerPendentes(request):
+ valor = Pendentes.objects.all()
+ serializer = PendentesSerializer(valor,many=True)
+ return Response(serializer.data) # Retorna os dados do serializer
+
+@api_view(['GET'])
+def VerHistorico(request):
+ valor = Historico.objects.all()
+ serializer = HistoricoSerializer(valor,many=True)
+ return Response(serializer.data) # Retorna os dados do serializer
  

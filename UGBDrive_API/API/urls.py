@@ -13,6 +13,8 @@ urlpatterns = [
  path('login/',views.FazerLogin),
  path('entrada/',views.CadastrarEntrada),
  path('saida/',views.CadastrarSaida),
+ path('pendentes/',views.VerPendentes),
+ path('historico/',views.VerHistorico),
 
  #path('', include(router.urls)),
 ]
