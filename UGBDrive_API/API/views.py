@@ -63,8 +63,30 @@ def CadastrarSaida(request):
    pendentes.data_saida = data_registrar 
    pendentes.save()# Cadastro do valor completo de pendentes
    valores_historico = Pendentes.objects.get(placa=valor['placa'])
-   
-   historico = Historico(placa = valores_historico.placa,data_entrada=valores_historico.data_entrada,data_saida=valores_historico.data_saida,contribuidor=valor['contribuidor'])
+   tempo_permanencia_mes = ((int(valores_historico.data_saida.split(' ')[0].split('/')[2])-int(valores_historico.data_entrada.split(' ')[0].split('/')[2]))*12)+( int(valores_historico.data_saida.split(' ')[0].split('/')[1]))-(int(valores_historico.data_entrada.split(' ')[0].split('/')[1])) #Transforma o exedente do ano em mês e soma com o valor em mês.
+   tempo_permanencia_dia = (int(valores_historico.data_saida.split(' ')[0].split('/')[0]))-(int(valores_historico.data_entrada.split(' ')[0].split('/')[0])) # Calcula  apermanência em dias
+   tempo_permanencia_hora =(int(valores_historico.data_saida.split(' ')[1].split(':')[0]))-(int(valores_historico.data_entrada.split(' ')[1].split(':')[0]))
+   while tempo_permanencia_hora <0:
+    tempo_permanencia_hora = tempo_permanencia_hora + 24
+    tempo_permanencia_dia = tempo_permanencia_dia - 1
+   while tempo_permanencia_dia < 0:
+    if tempo_permanencia_mes >= 0:
+     tempo_permanencia_dia = tempo_permanencia_dia + 30
+     tempo_permanencia_mes = tempo_permanencia_mes - 1
+    else:
+     break# mês < 0
+    
+   if tempo_permanencia_dia < 0 and tempo_permanencia_mes < 0:# Nesse caso tudo deu errado, então não tem como se resolver
+    deletar_pendentes = Pendentes.objects.get(placa=valor['placa'])# Se prepara para deletar o registro pendentes
+    deletar_saida = Saida.objects.get(placa=valor['placa'])# E o registro da saída que foi criado
+    criar_pendente_novo = Pendentes(placa = valor['placa'],data_entrada=valores_historico.data_entrada) #Também é preparado o novo pendentes que será criado no lugar, porém sem a data de saída.
+    deletar_pendentes.delete()
+    deletar_saida.delete()
+    criar_pendente_novo.save()
+    return Response({'cadastro':'invalido','erro':'Dados Inválidos'})    
+
+   permanecer = f'horas: {tempo_permanencia_hora} dias: {tempo_permanencia_dia} meses: {tempo_permanencia_mes}'  
+   historico = Historico(placa = valores_historico.placa,data_entrada=valores_historico.data_entrada,data_saida=valores_historico.data_saida,contribuidor=valor['contribuidor'],permanencia = permanecer)
    historico.save() # Cadastro do valor do histórico
    valores_historico.delete() # Deleta o registro de Pendentes
    return Response({'cadastro':'valido'})#Formato inválido significa login inválido

@@ -24,4 +24,5 @@ class Historico(models.Model): # Quando um registro da tabela Pendentes é compl
  placa =  models.CharField(max_length=7)
  data_entrada = models.CharField(null=True)#int(round(time.time(),0))
  data_saida = models.CharField(null=True)#int(round(time.time(),0))
+ permanencia = models.CharField(null=True)
  contribuidor = models.CharField(max_length=256)#Email do usuário logado
